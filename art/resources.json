@@ -1,0 +1,287 @@
+{
+  "shipFiles": {
+    "appearance/collision/razor_crest_bridge.flr": {
+      "bytes": 2586,
+      "sha256": "0c6eaebc808755f3c986e749fa60e5cd57790d807e87be86dd571986752113a8",
+      "references": []
+    },
+    "appearance/lod/of_razor_crest_r0.lod": {
+      "bytes": 1601,
+      "sha256": "6285ecad5124d98e254177f7971558812e56138b9717bb07137133105d901f7f",
+      "references": [
+        "appearance/mesh/of_razor_crest_r0_l0.msh",
+        "appearance/mesh/of_razor_crest_r0_l1.msh"
+      ]
+    },
+    "appearance/mesh/of_razor_crest_r0_l0.msh": {
+      "bytes": 1862675,
+      "sha256": "d1e5542fa812d205b0a72db7446e1590bf920a8826634836429ffbef7f34ef3c",
+      "references": [
+        "shader/of_razor_crest/collar.sht",
+        "shader/of_razor_crest/hull.sht",
+        "shader/of_razor_crest/recess.sht"
+      ]
+    },
+    "appearance/mesh/of_razor_crest_r0_l1.msh": {
+      "bytes": 950417,
+      "sha256": "82b6f33d819e7f8b3f1b684d9b8fcc67ed5444c76508fa3cab53c25298c53f88",
+      "references": [
+        "shader/of_razor_crest/collar.sht",
+        "shader/of_razor_crest/hull.sht",
+        "shader/of_razor_crest/recess.sht"
+      ]
+    },
+    "appearance/mesh/of_razor_crest_r1.msh": {
+      "bytes": 924456,
+      "sha256": "138ec7f52fb1948a1c1d4e2b3783df678d60be14642c4c626e599d87135e5cb6",
+      "references": [
+        "shader/e_invisible_collidable.sht",
+        "shader/of_razor_crest/console.sht",
+        "shader/of_razor_crest/interior.sht",
+        "shader/of_razor_crest/light_amber.sht",
+        "shader/of_razor_crest/light_amber_signals.sht",
+        "shader/of_razor_crest/light_green.sht",
+        "shader/of_razor_crest/light_red.sht",
+        "shader/of_razor_crest/light_warm_white.sht",
+        "shader/of_razor_crest/light_warm_work_lights.sht"
+      ]
+    },
+    "appearance/of_razor_crest_r0.apt": {
+      "bytes": 69,
+      "sha256": "3cda60fd834cbe7ce27990f6fe9395bdff3585e67ac31621bded192f05af7dfd",
+      "references": [
+        "appearance/lod/of_razor_crest_r0.lod"
+      ]
+    },
+    "appearance/razor_crest.pob": {
+      "bytes": 6662,
+      "sha256": "c1ada41d57e89cd576ffad20b26caa33b300718300d005125e968aaba3db8f9a",
+      "references": [
+        "appearance/collision/razor_crest_bridge.flr",
+        "appearance/mesh/of_razor_crest_r1.msh",
+        "appearance/of_razor_crest_r0.apt"
+      ]
+    },
+    "clientdata/ship/client_shared_player_razor_crest.cdf": {
+      "bytes": 2803,
+      "sha256": "11f620da1767fc797fb18e024cbdc2eafcba8cc184ee582aa6a8c67632bee777",
+      "references": [
+        "appearance/pt_space_burning_thruster.prt",
+        "appearance/pt_space_thruster.prt",
+        "appearance/sw_ship_contrail_white.swh",
+        "shader/pt_thruster_engine.sht",
+        "shader/pt_thruster_engine_bloom.sht",
+        "shader/pt_thruster_engine_bloom_no_z.sht",
+        "shader/pt_thruster_engine_no_z.sht",
+        "sound/eng_accel_dmg25.snd",
+        "sound/eng_accel_dmg50.snd",
+        "sound/eng_accel_dmg75.snd",
+        "sound/eng_accel_yt2400.snd",
+        "sound/eng_decel_dmg25.snd",
+        "sound/eng_decel_dmg50.snd",
+        "sound/eng_decel_dmg75.snd",
+        "sound/eng_decel_yt2400.snd",
+        "sound/eng_idle_dmg25_lp.snd",
+        "sound/eng_idle_dmg50_lp.snd",
+        "sound/eng_idle_dmg75_lp.snd",
+        "sound/eng_idle_yt2400_lp.snd",
+        "sound/eng_run_dmg25_lp.snd",
+        "sound/eng_run_dmg50_lp.snd",
+        "sound/eng_run_dmg75_lp.snd",
+        "sound/eng_run_yt2400_lp.snd",
+        "sound/shp_booster_rocket_lp.snd"
+      ]
+    },
+    "shader/of_razor_crest/collar.sht": {
+      "bytes": 425,
+      "sha256": "11eaf800e5e67f7cb4a6fce60465ede5f34183ca1e9951ce615f16908a478e11",
+      "references": [
+        "effect/a_specmap.eft",
+        "texture/of_razor_crest/collar.dds"
+      ]
+    },
+    "shader/of_razor_crest/console.sht": {
+      "bytes": 427,
+      "sha256": "3c1c28290698a9934c66353b9640d8b7cea702ba9fbde35e30ac026125335b4a",
+      "references": [
+        "effect/a_specmap.eft",
+        "texture/of_razor_crest/console.dds"
+      ]
+    },
+    "shader/of_razor_crest/hull.sht": {
+      "bytes": 421,
+      "sha256": "670ef2ac794c1302d9df0f57f86b61e18d29d20e6c9a1b5a094e71a93d1b9388",
+      "references": [
+        "effect/a_specmap.eft",
+        "texture/of_razor_crest/hull.dds"
+      ]
+    },
+    "shader/of_razor_crest/interior.sht": {
+      "bytes": 429,
+      "sha256": "9ea057791e87df946b50830574ee96665a9c4b61667960e2d736a7b4bb99c8fe",
+      "references": [
+        "effect/a_specmap.eft",
+        "texture/of_razor_crest/interior.dds"
+      ]
+    },
+    "shader/of_razor_crest/light_amber.sht": {
+      "bytes": 427,
+      "sha256": "a5c4488145631f6ee8a797743a1066acafc82cb99fe007e89c0dcb89bb9f256e",
+      "references": [
+        "effect/a_specmap.eft",
+        "texture/of_razor_crest/console.dds"
+      ]
+    },
+    "shader/of_razor_crest/light_amber_signals.sht": {
+      "bytes": 429,
+      "sha256": "29a8bb4dffacd739c499b72aef1131bf246c4d963e820e0d4e70e9eec97b39e2",
+      "references": [
+        "effect/a_specmap.eft",
+        "texture/of_razor_crest/interior.dds"
+      ]
+    },
+    "shader/of_razor_crest/light_green.sht": {
+      "bytes": 427,
+      "sha256": "5e947f315f7fc81ba6ca42e7b9c9d69524ff3016aec60932e4fcb8ae4973f86b",
+      "references": [
+        "effect/a_specmap.eft",
+        "texture/of_razor_crest/console.dds"
+      ]
+    },
+    "shader/of_razor_crest/light_red.sht": {
+      "bytes": 427,
+      "sha256": "3f151f0f5ee9a1b9e9547b7b09b79321684ce806f294daed453a7d8b49706b09",
+      "references": [
+        "effect/a_specmap.eft",
+        "texture/of_razor_crest/console.dds"
+      ]
+    },
+    "shader/of_razor_crest/light_warm_white.sht": {
+      "bytes": 427,
+      "sha256": "e95527742de1b0acc5fd662b8796525f07f4441830021f3ffdf5c0dfbf3d8c17",
+      "references": [
+        "effect/a_specmap.eft",
+        "texture/of_razor_crest/console.dds"
+      ]
+    },
+    "shader/of_razor_crest/light_warm_work_lights.sht": {
+      "bytes": 429,
+      "sha256": "4fe5a921ad56250f35a255354ea7da32321083e8470463034aad1c61a23c82f7",
+      "references": [
+        "effect/a_specmap.eft",
+        "texture/of_razor_crest/interior.dds"
+      ]
+    },
+    "shader/of_razor_crest/recess.sht": {
+      "bytes": 425,
+      "sha256": "50a6e005923f7306be21a41650f2f902fcfeafbfb62c8a6bf87f18ac32e88293",
+      "references": [
+        "effect/a_specmap.eft",
+        "texture/of_razor_crest/recess.dds"
+      ]
+    },
+    "texture/of_razor_crest/collar.dds": {
+      "bytes": 174904,
+      "sha256": "2ca098285e01a4d312815365558de4b1a4435fa1027f1add8e9258f54ab13d10",
+      "references": []
+    },
+    "texture/of_razor_crest/console.dds": {
+      "bytes": 174904,
+      "sha256": "079b7ac84c2b9df7b871919d9bd68e57b5504bf89659e95df91ac3339667f739",
+      "references": []
+    },
+    "texture/of_razor_crest/hull.dds": {
+      "bytes": 699192,
+      "sha256": "8b858a5a901fcb891bdde76bba6ad0a857e528ca505af2aadc8c8049e36bae1b",
+      "references": []
+    },
+    "texture/of_razor_crest/interior.dds": {
+      "bytes": 699192,
+      "sha256": "c36dfa7b79b04cec92547daf98aae09a7d47f9d5c5460183567182dd32d63f43",
+      "references": []
+    },
+    "texture/of_razor_crest/recess.dds": {
+      "bytes": 312,
+      "sha256": "85e0ea5bb772f6fb101aa996655d2dd2a7f660cbe0f41a8421f99c18b875581c",
+      "references": []
+    }
+  },
+  "requiredGameFiles": {
+    "direct": [
+      "appearance/pt_space_burning_thruster.prt",
+      "appearance/pt_space_thruster.prt",
+      "appearance/sw_ship_contrail_white.swh",
+      "effect/a_specmap.eft",
+      "shader/e_invisible_collidable.sht",
+      "shader/pt_thruster_engine.sht",
+      "shader/pt_thruster_engine_bloom.sht",
+      "shader/pt_thruster_engine_bloom_no_z.sht",
+      "shader/pt_thruster_engine_no_z.sht",
+      "sound/eng_accel_dmg25.snd",
+      "sound/eng_accel_dmg50.snd",
+      "sound/eng_accel_dmg75.snd",
+      "sound/eng_accel_yt2400.snd",
+      "sound/eng_decel_dmg25.snd",
+      "sound/eng_decel_dmg50.snd",
+      "sound/eng_decel_dmg75.snd",
+      "sound/eng_decel_yt2400.snd",
+      "sound/eng_idle_dmg25_lp.snd",
+      "sound/eng_idle_dmg50_lp.snd",
+      "sound/eng_idle_dmg75_lp.snd",
+      "sound/eng_idle_yt2400_lp.snd",
+      "sound/eng_run_dmg25_lp.snd",
+      "sound/eng_run_dmg50_lp.snd",
+      "sound/eng_run_dmg75_lp.snd",
+      "sound/eng_run_yt2400_lp.snd",
+      "sound/shp_booster_rocket_lp.snd"
+    ],
+    "transitive": [
+      "effect/e_invisible_collidable.eft",
+      "effect/e_particle_alpha.eft",
+      "effect/e_particle_emisadd.eft",
+      "effect/e_particle_emisadd_2x.eft",
+      "effect/e_particle_emisadd_2x_no_z.eft",
+      "effect/e_particle_emisadd_no_z.eft",
+      "pixel_program/a_modulate.psh",
+      "pixel_program/a_modulate2x.psh",
+      "pixel_program/a_specmap_pp_ps20.psh",
+      "pixel_program/a_specmap_ps11.psh",
+      "pixel_program/a_specmap_ps20_nodot3.psh",
+      "pixel_program/include/functions.inc",
+      "pixel_program/include/pixel_shader_constants.inc",
+      "sample/eng_accel_dmg25.wav",
+      "sample/eng_accel_dmg50.wav",
+      "sample/eng_accel_dmg75.wav",
+      "sample/eng_accel_yt2400.wav",
+      "sample/eng_decel_dmg25.wav",
+      "sample/eng_decel_dmg50.wav",
+      "sample/eng_decel_dmg75.wav",
+      "sample/eng_decel_yt2400.wav",
+      "sample/eng_idle_dmg25_lp.wav",
+      "sample/eng_idle_dmg50_lp.wav",
+      "sample/eng_idle_dmg75_lp.wav",
+      "sample/eng_idle_yt2400_lp.wav",
+      "sample/eng_run_dmg25_lp.wav",
+      "sample/eng_run_dmg50_lp.wav",
+      "sample/eng_run_dmg75_lp.wav",
+      "sample/eng_run_yt2400_lp.wav",
+      "sample/shp_booster_lp.wav",
+      "shader/pt_animated_fire_trail.sht",
+      "shader/pt_shimmering_glow.sht",
+      "shader/pt_thruster.sht",
+      "shader/sw_gradient.sht",
+      "texture/pt_animated_fire_trail.dds",
+      "texture/pt_shimmering_glow.dds",
+      "texture/pt_thruster.dds",
+      "texture/pt_thruster_engine_bloom.dds",
+      "texture/pt_thruster_enigine.dds",
+      "texture/sw_gradient.dds",
+      "vertex_program/a_spec_pp_vs20_for_ps20.vsh",
+      "vertex_program/a_specmap_vs11_for_ps11.vsh",
+      "vertex_program/a_specmap_vs20_nodot3.vsh",
+      "vertex_program/a_vertexlit.vsh",
+      "vertex_program/include/functions.inc",
+      "vertex_program/include/vertex_shader_constants.inc"
+    ]
+  }
+}

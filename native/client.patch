@@ -1,0 +1,84 @@
+--- a/src/game/client/library/swgClientUserInterface/src/shared/page/SwgCuiShipView.cpp
++++ b/src/game/client/library/swgClientUserInterface/src/shared/page/SwgCuiShipView.cpp
+@@ -33,4 +33,5 @@
+ #include "UIButton.h"
+ #include "UIText.h"
++#include <cstring>
+ 
+ //======================================================================
+@@ -38,3 +39,10 @@
+ namespace SwgCuiShipViewNamespace
+ {
++	// Keep POB traversal and the atmospheric ship-view entry point intact.
++	bool isSoloCrest(ShipObject const * ship)
++	{
++		char const * const name = ship ? ship->getObjectTemplateName() : 0;
++		return name && std::strcmp(name, "object/ship/player/shared_player_razor_crest.iff") == 0;
++	}
++
+ 	NetworkId m_terminal;
+@@ -151,5 +159,7 @@
+ void SwgCuiShipView::performDeactivate ()
+ {
+-	CuiMediator * const mediator = CuiMediatorFactory::activateInWorkspace(CuiMediatorTypes::WS_SpaceGroupLaunch);
++	CuiMediator * const mediator = isSoloCrest(m_ship)
++		? CuiMediatorFactory::getInWorkspace(CuiMediatorTypes::WS_SpaceGroupLaunch, false)
++		: CuiMediatorFactory::activateInWorkspace(CuiMediatorTypes::WS_SpaceGroupLaunch);
+ 	if (mediator)
+ 	{
+@@ -200,4 +210,7 @@
+ 	else if(context == m_groupButton)
+ 	{
++		if (isSoloCrest(m_ship))
++			return;
++
+ 		CuiMediator * const mediator = CuiMediatorFactory::activateInWorkspace(CuiMediatorTypes::WS_SpaceGroupLaunch);
+ 		SwgCuiSpaceGroupLaunch * const launch = static_cast<SwgCuiSpaceGroupLaunch *>(mediator);
+@@ -251,4 +264,8 @@
+ 			return;
+ 		}
++
++		// Recheck at dispatch in case an old invitation was answered late.
++		if (isSoloCrest(m_ship))
++			SwgCuiSpaceGroupLaunch::resetAcceptedMembers();
+ 
+ 		SwgCuiSpaceGroupLaunch::NetworkIdSet const & acceptedMembers = SwgCuiSpaceGroupLaunch::getAcceptedMembers();
+@@ -294,4 +311,10 @@
+ 	if(ship)
+ 	{
++		if (isSoloCrest(ship))
++		{
++			// A different ship may have left this shared invitation panel open.
++			IGNORE_RETURN(CuiMediatorFactory::deactivateInWorkspace(CuiMediatorTypes::WS_SpaceGroupLaunch));
++			SwgCuiSpaceGroupLaunch::resetAcceptedMembers();
++		}
+ 		m_ship = ship;
+ 		populateUi();
+@@ -422,5 +445,5 @@
+ 		if (m_ship != 0)
+ 		{
+-			m_groupButton->SetEnabled(m_ship->isMultiPassenger());
++			m_groupButton->SetEnabled(!isSoloCrest(m_ship) && m_ship->isMultiPassenger());
+ 		}
+ 	}
+--- a/src/game/client/library/swgClientUserInterface/src/shared/page/SwgCuiTicketPurchase.cpp
++++ b/src/game/client/library/swgClientUserInterface/src/shared/page/SwgCuiTicketPurchase.cpp
+@@ -28,4 +28,7 @@
+ #include "clientUserInterface/CuiManager.h"
+ #include "sharedFoundation/Crc.h"
++#include "sharedObject/NetworkIdManager.h"
++#include "sharedObject/Object.h"
++#include <cstring>
+ #include "sharedFoundation/NetworkIdArchive.h"
+ #include "sharedGame/GameScheduler.h"
+@@ -499,4 +502,10 @@
+ 			std::string result = m_shipControlDeviceId.getValueString();
+ 
++			// Personal travel queues launchIntoSpace independently of Ship View.
++			Object const * const device = NetworkIdManager::getObjectById(m_shipControlDeviceId);
++			char const * const deviceName = device ? device->getObjectTemplateName() : 0;
++			if (deviceName && std::strcmp(deviceName, "object/intangible/ship/shared_razor_crest_pcd.iff") == 0)
++				SwgCuiSpaceGroupLaunch::resetAcceptedMembers();
++
+ 			SwgCuiSpaceGroupLaunch::NetworkIdSet const & acceptedMembers = SwgCuiSpaceGroupLaunch::getAcceptedMembers();
+ 			SwgCuiSpaceGroupLaunch::NetworkIdSet::const_iterator ii = acceptedMembers.begin();

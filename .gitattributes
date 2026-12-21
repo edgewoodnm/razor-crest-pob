@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.iff binary
+*.pob binary
+*.flr binary
+*.sht binary
+*.msh binary
+*.apt binary
+*.lod binary
+*.cdf binary
+*.dds binary
+*.png binary
+*.patch text eol=lf

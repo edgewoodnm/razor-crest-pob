@@ -1,0 +1,69 @@
+--- a/src/engine/server/library/serverGame/src/shared/object/CreatureObject_Ships.cpp
++++ b/src/engine/server/library/serverGame/src/shared/object/CreatureObject_Ships.cpp
+@@ -23,4 +23,5 @@
+ #include "sharedObject/SlottedContainer.h"
+ #include "sharedObject/SlottedContainmentProperty.h"
++#include <cstring>
+ 
+ // ======================================================================
+@@ -110,4 +111,9 @@
+ 
+ 	ServerObject * const containingObject = NON_NULL(safe_cast<ServerObject *>(ContainerInterface::getContainedByObject(*this)));
++	char const * const crestHull = ship->getObjectTemplateName();
++	char const * const crestChair = containingObject->getObjectTemplateName();
++	bool const checkCrestSeat = crestHull && crestChair &&
++		std::strcmp(crestHull, "object/ship/player/player_razor_crest.iff") == 0 &&
++		std::strcmp(crestChair, "object/tangible/shipcontrol/shipcontrol_falcon.iff") == 0;
+ 
+ 	// If directly contained by a ship, we use the pilot slot, else we use the pob pilot slot
+@@ -127,6 +133,35 @@
+ 
+ 			// Transfer pilot to location of the object it was contained by, which may or may not have been the ship, but it something with a pilot slot.
+-			CellObject * const destCell = dynamic_cast<CellObject *>(containingObject->getAttachedTo());
+-			if (destCell)
++			Object * const attachment = containingObject->getAttachedTo();
++			CellObject * destCell = dynamic_cast<CellObject *>(attachment);
++			// A null attachment can leave the real bridge available through containment.
++			// Never redirect a non-null attachment, even if its type is wrong.
++			if (checkCrestSeat && !attachment)
++			{
++				Object * const parent = ContainerInterface::getContainedByObject(*containingObject);
++				ServerObject * const serverParent = parent ? parent->asServerObject() : nullptr;
++				CellObject * const bridge = serverParent ? serverParent->asCellObject() : nullptr;
++				CellProperty const * const cell = bridge ? bridge->getCellProperty() : nullptr;
++				Transform const & seat = containingObject->getTransform_o2p();
++				if (cell && bridge->isAuthoritative() && containingObject->isAuthoritative() && ship->isAuthoritative() &&
++					ContainerInterface::getContainedByObject(*bridge) == ship &&
++					cell->getPortalProperty() && cell->getPortalProperty() == ship->getPortalProperty() &&
++					cell->getCellIndex() == 1 && cell->getCellName() && std::strcmp(cell->getCellName(), "bridge") == 0 &&
++					seat.getPosition_p().magnitudeBetweenSquared(Vector(0.f, 0.8f, 3.913f)) <= 0.0004f &&
++					seat.getLocalFrameJ_p().magnitudeBetweenSquared(Vector(0.f, 1.f, 0.f)) <= 0.0001f &&
++					seat.getLocalFrameK_p().magnitudeBetweenSquared(Vector(0.f, 0.f, 1.f)) <= 0.0001f &&
++					ship->getPilot() == this)
++				{
++					destCell = bridge;
++				}
++			}
++			// An unresolved or conflicting attachment must never fall through to world.
++			if (checkCrestSeat && (!destCell ||
++				ContainerInterface::getContainedByObject(*containingObject) != destCell ||
++				ContainerInterface::getContainedByObject(*destCell) != ship))
++			{
++				errorCode = Container::CEC_NoContainer;
++			}
++			else if (destCell)
+ 			{
+ 				Transform tr(containingObject->getTransform_o2p());
+@@ -141,4 +176,12 @@
+ 				unpilotedShip = true;
+ 		}
++	}
++
++	// A veto may have left the same occupant at the controls. Never grant control here.
++	if (checkCrestSeat && !unpilotedShip &&
++		ContainerInterface::getContainedByObject(*this) == containingObject &&
++		getPilotedShip() == ship && ship->getPilot() == this)
++	{
++		return false;
+ 	}
+ 

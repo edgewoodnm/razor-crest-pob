@@ -1,0 +1,148 @@
+--- a/script/library/space_utils.java
++++ b/script/library/space_utils.java
+@@ -1016,6 +1016,7 @@
+             "ykl37r",
+             "yt1300",
+             "yt2400",
++            "razor_crest",
+             "y8_mining_ship",
+             "decimator",
+             "sorosuub_space_yacht",
+--- a/script/library/space_transition.java
++++ b/script/library/space_transition.java
+@@ -60,7 +60,7 @@
+                 if (!isIdValid(shipContainer))
+                 {
+                     LOG("space", "shipContainer is " + shipContainer);
+-                    Vector startLocations = getShipStartLocations(launchedShip);
++                    Vector startLocations = getArrivalLocations(launchedShip, player);
+                     if (startLocations != null && startLocations.size() > 0)
+                     {
+                         if (launchedShipStartIndex < 0)
+@@ -923,7 +923,36 @@
+         }
+         return true;
+     }
+-    public static Vector getShipStartLocations(obj_id ship) throws InterruptedException
++    private static boolean isSoloCrest(obj_id ship) throws InterruptedException {
++        return isIdValid(ship) && "object/ship/player/player_razor_crest.iff".equals(getTemplateName(ship));
++    }
++    // Secondary terminals must see no passenger starts, just as on other solo ships.
++    public static Vector getShipStartLocations(obj_id ship) throws InterruptedException {
++        return isSoloCrest(ship) ? null : resolveStartLocations(ship);
++    }
++    // Only a returning owner can use the existing aft-deck arrival point.
++    private static Vector getArrivalLocations(obj_id ship, obj_id player) throws InterruptedException {
++        if (isSoloCrest(ship) && !player.equals(getOwner(ship))) return null;
++        return resolveStartLocations(ship);
++    }
++    public static obj_id[] checkCrestRoster(obj_id player, obj_id ship, obj_id[] requested) throws InterruptedException {
++        if (!isSoloCrest(ship))
++            return requested;
++        if (requested != null) {
++            for (obj_id member : requested) {
++                if (isIdValid(member) && !member.equals(player)) {
++                    sendSystemMessageTestingOnly(player,
++                        "The Razor Crest carries one pilot. Clear your passenger list and launch solo.");
++                    return null;
++                }
++            }
++            if (requested.length == 0) return requested;
++        }
++        // Normalize self aliases and missing entries before the original roster loop.
++        return new obj_id[0];
++    }
++
++    private static Vector resolveStartLocations(obj_id ship) throws InterruptedException
+     {
+         Vector startLocations = null;
+         String shipTemplateName = getTemplateName(ship);
+@@ -1148,6 +1177,10 @@
+     }
+     public static void launch(obj_id player, obj_id ship, obj_id[] passengers, location warpLocation, location groundLoc) throws InterruptedException
+     {
++        obj_id[] crestRoster = checkCrestRoster(player, ship, passengers);
++        if (crestRoster == null && passengers != null)
++            return;
++        passengers = crestRoster;
+         Vector passengersToWarp = utils.addElement(null, player);
+         Vector passengerStartIndexes = utils.addElement(null, 0);
+         Vector shipStartLocations = space_transition.getShipStartLocations(ship);
+--- a/script/space/terminal/terminal_space.java
++++ b/script/space/terminal/terminal_space.java
+@@ -100,6 +100,10 @@
+             if (isIdValid(shipControlDevice))
+             {
+                 obj_id ship = space_transition.getShipFromShipControlDevice(shipControlDevice);
++                obj_id[] crestRoster = space_transition.checkCrestRoster(player, ship, membersApprovedByShipOwner);
++                if (crestRoster == null && membersApprovedByShipOwner != null)
++                    return SCRIPT_CONTINUE;
++                membersApprovedByShipOwner = crestRoster;
+                 blog("component_fix", "TERMINAL - WORKING");
+                 boolean success = space_crafting.checkForCollectionReactor(shipControlDevice, ship);
+                 if (success)
+--- a/script/space/combat/combat_ship_player.java
++++ b/script/space/combat/combat_ship_player.java
+@@ -137,6 +137,62 @@
+         obj_id container = getContainedBy(self);
+         if (isIdValid(container))
+         {
++            // Resolve the POB through the existing container chain. Ignore a repeated
++            // exit command once the pilot has reached the bridge floor.
++            obj_id crest = isSpaceScene() ? space_transition.getContainingShip(self) : null;
++            if (isIdValid(crest) && "object/ship/player/player_razor_crest.iff".equals(getTemplateName(crest)))
++            {
++                // A ship changing servers may not have its local cells yet.
++                if (!crest.isLoaded() || !crest.isAuthoritative())
++                {
++                    sendSystemMessageTestingOnly(self, "Razor Crest: the ship is not ready. Stay seated and try again shortly.");
++                    return SCRIPT_CONTINUE;
++                }
++                obj_id bridge = getCellId(crest, "bridge");
++                if (isIdValid(bridge) && bridge.equals(container))
++                    return SCRIPT_CONTINUE;
++                if ("object/tangible/shipcontrol/shipcontrol_falcon.iff".equals(getTemplateName(container)))
++                {
++                    if (utils.getBooleanScriptVar(self, "npe.falconEventStarted")
++                            && !utils.getBooleanScriptVar(self, "npe.finishedTurret"))
++                    {
++                        sendSystemMessageTestingOnly(self, "Razor Crest: the tutorial still has this station locked.");
++                        return SCRIPT_CONTINUE;
++                    }
++                    // The pilot, source chair and destination cell must be local
++                    // and authoritative before the native transfer can start.
++                    if (!self.isLoaded() || !self.isAuthoritative()
++                            || !container.isLoaded() || !container.isAuthoritative())
++                    {
++                        sendSystemMessageTestingOnly(self, "Razor Crest: the pilot station is not ready. Stay seated and try again shortly.");
++                        return SCRIPT_CONTINUE;
++                    }
++                    if (!isIdValid(bridge) || !bridge.isLoaded() || !bridge.isAuthoritative())
++                    {
++                        sendSystemMessageTestingOnly(self, "Razor Crest: the bridge is not ready. Stay seated and try again shortly.");
++                        return SCRIPT_CONTINUE;
++                    }
++                    if (!bridge.equals(getContainedBy(container)) || !crest.equals(getContainedBy(bridge)))
++                    {
++                        sendSystemMessageTestingOnly(self, "Razor Crest: the pilot chair is outside its bridge.");
++                        return SCRIPT_CONTINUE;
++                    }
++                    if (!crest.equals(getPilotedShip(self)) || !self.equals(getPilotId(crest)))
++                    {
++                        sendSystemMessageTestingOnly(self, "Razor Crest: the pilot and ship records disagree.");
++                        return SCRIPT_CONTINUE;
++                    }
++                    // The native operation owns both the slot and client control.
++                    boolean released = unpilotShip(self);
++                    if (!released)
++                        sendSystemMessageTestingOnly(self, "Razor Crest: could not move you to the bridge. Stay seated and land before retrying.");
++                    else if (!bridge.equals(getContainedBy(self)) || isIdValid(getPilotedShip(self)))
++                        sendSystemMessageTestingOnly(self, "Razor Crest: bridge transfer is incomplete.");
++                    else
++                        sendSystemMessageTestingOnly(self, "Razor Crest: pilot controls released. Use the chair to fly again.");
++                    return SCRIPT_CONTINUE;
++                }
++            }
+             if (!isGod(self) && !isIdValid(getContainedBy(container)))
+             {
+                 return SCRIPT_CONTINUE;
